@@ -1,0 +1,775 @@
+/dts-v1/;
+
+/ {
+	#address-cells = <0x01>;
+	#size-cells = <0x01>;
+	compatible = "lg,gapm-7500e\0mediatek,mt7621-soc";
+	model = "LG GAPM-7500E";
+
+	aliases {
+		serial0 = "/palmbus@1e000000/uartlite@c00";
+		led-boot = "/leds/status";
+		led-failsafe = "/leds/status";
+		led-running = "/leds/status";
+		led-upgrade = "/leds/status";
+	};
+
+	cpus {
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+
+		cpu@0 {
+			device_type = "cpu";
+			compatible = "mips,mips1004Kc";
+			reg = <0x00>;
+		};
+
+		cpu@1 {
+			device_type = "cpu";
+			compatible = "mips,mips1004Kc";
+			reg = <0x01>;
+		};
+	};
+
+	cpuintc {
+		#address-cells = <0x00>;
+		#interrupt-cells = <0x01>;
+		interrupt-controller;
+		compatible = "mti,cpu-interrupt-controller";
+	};
+
+	chosen {
+		bootargs = "console=ttyS0,115200";
+	};
+
+	regulator-1v8 {
+		compatible = "regulator-fixed";
+		enable-active-high;
+		regulator-always-on;
+		regulator-max-microvolt = <0x1b7740>;
+		regulator-min-microvolt = <0x1b7740>;
+		regulator-name = "mmc_io";
+		phandle = <0x0d>;
+	};
+
+	regulator-3v3 {
+		compatible = "regulator-fixed";
+		enable-active-high;
+		regulator-always-on;
+		regulator-max-microvolt = <0x325aa0>;
+		regulator-min-microvolt = <0x325aa0>;
+		regulator-name = "mmc_power";
+		phandle = <0x0c>;
+	};
+
+	palmbus@1e000000 {
+		compatible = "palmbus";
+		reg = <0x1e000000 0x100000>;
+		ranges = <0x00 0x1e000000 0xfffff>;
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+
+		syscon@0 {
+			compatible = "mediatek,mt7621-sysc\0syscon";
+			#clock-cells = <0x01>;
+			#reset-cells = <0x01>;
+			ralink,memctl = <0x01>;
+			clock-output-names = "xtal\0cpu\0bus\050m\0125m\0150m\0250m\0270m";
+			reg = <0x00 0x100>;
+			phandle = <0x02>;
+		};
+
+		watchdog@100 {
+			compatible = "mediatek,mt7621-wdt";
+			reg = <0x100 0x100>;
+			mediatek,sysctl = <0x02>;
+		};
+
+		gpio@600 {
+			#gpio-cells = <0x02>;
+			#interrupt-cells = <0x02>;
+			compatible = "mediatek,mt7621-gpio";
+			gpio-controller;
+			gpio-ranges = <0x03 0x00 0x00 0x5f>;
+			interrupt-controller;
+			reg = <0x600 0x100>;
+			interrupt-parent = <0x04>;
+			interrupts = <0x00 0x0c 0x04>;
+			phandle = <0x1a>;
+		};
+
+		i2c@900 {
+			compatible = "mediatek,mt7621-i2c";
+			reg = <0x900 0x100>;
+			clocks = <0x02 0x10>;
+			clock-names = "i2c";
+			resets = <0x02 0x10>;
+			reset-names = "i2c";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+			status = "disabled";
+			pinctrl-names = "default";
+			pinctrl-0 = <0x05>;
+		};
+
+		i2s@a00 {
+			compatible = "mediatek,mt7621-i2s";
+			reg = <0xa00 0x100>;
+			clocks = <0x02 0x11>;
+			resets = <0x02 0x11>;
+			reset-names = "i2s";
+			interrupt-parent = <0x04>;
+			interrupts = <0x00 0x10 0x04>;
+			txdma-req = <0x02>;
+			rxdma-req = <0x03>;
+			dmas = <0x06 0x04 0x06 0x06>;
+			dma-names = "tx\0rx";
+			status = "disabled";
+		};
+
+		memory-controller@5000 {
+			compatible = "mediatek,mt7621-memc\0syscon";
+			reg = <0x5000 0x1000>;
+			phandle = <0x01>;
+		};
+
+		uartlite@c00 {
+			compatible = "ns16550a";
+			reg = <0xc00 0x100>;
+			clocks = <0x02 0x13>;
+			resets = <0x02 0x13>;
+			interrupt-parent = <0x04>;
+			interrupts = <0x00 0x1a 0x04>;
+			reg-shift = <0x02>;
+			reg-io-width = <0x04>;
+			no-loopback-test;
+		};
+
+		uartlite2@d00 {
+			compatible = "ns16550a";
+			reg = <0xd00 0x100>;
+			clocks = <0x02 0x14>;
+			resets = <0x02 0x14>;
+			interrupt-parent = <0x04>;
+			interrupts = <0x00 0x1b 0x04>;
+			reg-shift = <0x02>;
+			reg-io-width = <0x04>;
+			pinctrl-names = "default";
+			pinctrl-0 = <0x07>;
+			status = "disabled";
+		};
+
+		uartlite3@e00 {
+			compatible = "ns16550a";
+			reg = <0xe00 0x100>;
+			clocks = <0x02 0x15>;
+			resets = <0x02 0x15>;
+			interrupt-parent = <0x04>;
+			interrupts = <0x00 0x1c 0x04>;
+			reg-shift = <0x02>;
+			reg-io-width = <0x04>;
+			pinctrl-names = "default";
+			pinctrl-0 = <0x08>;
+			status = "disabled";
+		};
+
+		spi@b00 {
+			status = "disabled";
+			compatible = "ralink,mt7621-spi";
+			reg = <0xb00 0x100>;
+			clocks = <0x02 0x12>;
+			clock-names = "spi";
+			resets = <0x02 0x12>;
+			reset-names = "spi";
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+			pinctrl-names = "default";
+			pinctrl-0 = <0x09>;
+		};
+
+		gdma@2800 {
+			compatible = "ralink,rt3883-gdma";
+			reg = <0x2800 0x800>;
+			resets = <0x02 0x0e>;
+			reset-names = "dma";
+			interrupt-parent = <0x04>;
+			interrupts = <0x00 0x0d 0x04>;
+			#dma-cells = <0x01>;
+			#dma-channels = <0x10>;
+			#dma-requests = <0x10>;
+			status = "disabled";
+			phandle = <0x06>;
+		};
+
+		hsdma@7000 {
+			compatible = "mediatek,mt7621-hsdma";
+			reg = <0x7000 0x1000>;
+			resets = <0x02 0x05>;
+			reset-names = "hsdma";
+			interrupt-parent = <0x04>;
+			interrupts = <0x00 0x0b 0x04>;
+			#dma-cells = <0x01>;
+			#dma-channels = <0x01>;
+			#dma-requests = <0x01>;
+			status = "disabled";
+		};
+	};
+
+	pinctrl {
+		compatible = "ralink,rt2880-pinmux";
+		pinctrl-names = "default";
+		pinctrl-0 = <0x0a>;
+		phandle = <0x03>;
+
+		pinctrl0 {
+			phandle = <0x0a>;
+
+			gpio {
+				groups = "i2c\0jtag\0wdt";
+				function = "gpio";
+			};
+		};
+
+		i2c_pins {
+			phandle = <0x05>;
+
+			i2c_pins {
+				groups = "i2c";
+				function = "i2c";
+			};
+		};
+
+		spi_pins {
+			phandle = <0x09>;
+
+			spi_pins {
+				groups = "spi";
+				function = "spi";
+			};
+		};
+
+		uart1 {
+
+			uart1 {
+				groups = "uart1";
+				function = "uart1";
+			};
+		};
+
+		uart2 {
+			phandle = <0x07>;
+
+			uart2 {
+				groups = "uart2";
+				function = "uart2";
+			};
+		};
+
+		uart3 {
+			phandle = <0x08>;
+
+			uart3 {
+				groups = "uart3";
+				function = "uart3";
+			};
+		};
+
+		rgmii1 {
+			phandle = <0x10>;
+
+			rgmii1 {
+				groups = "rgmii1";
+				function = "rgmii1";
+			};
+		};
+
+		rgmii2 {
+			phandle = <0x11>;
+
+			rgmii2 {
+				groups = "rgmii2";
+				function = "rgmii2";
+			};
+		};
+
+		mdio {
+			phandle = <0x0f>;
+
+			mdio {
+				groups = "mdio";
+				function = "mdio";
+			};
+		};
+
+		pcie {
+			phandle = <0x19>;
+
+			pcie {
+				groups = "pcie";
+				function = "gpio";
+			};
+		};
+
+		nand {
+
+			spi-nand {
+				groups = "spi";
+				function = "nand1";
+			};
+
+			sdhci-nand {
+				groups = "sdhci";
+				function = "nand2";
+			};
+		};
+
+		sdhci {
+			phandle = <0x0b>;
+
+			sdhci {
+				groups = "sdhci";
+				function = "sdhci";
+			};
+		};
+	};
+
+	mmc@1e130000 {
+		compatible = "mediatek,mt7620-mmc\0ralink,mt7620-sdhci";
+		reg = <0x1e130000 0x4000>;
+		bus-width = <0x04>;
+		cap-mmc-highspeed;
+		cap-sd-highspeed;
+		clocks = <0x02 0x1b 0x02 0x1b>;
+		clock-names = "source\0hclk";
+		disable-wp;
+		interrupt-parent = <0x04>;
+		interrupts = <0x00 0x14 0x04>;
+		max-frequency = <0x2dc6c00>;
+		pinctrl-names = "default\0state_uhs";
+		pinctrl-0 = <0x0b>;
+		pinctrl-1 = <0x0b>;
+		resets = <0x02 0x1e>;
+		reset-names = "hrst";
+		vmmc-supply = <0x0c>;
+		vqmmc-supply = <0x0d>;
+		status = "disabled";
+	};
+
+	xhci@1e1c0000 {
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		compatible = "mediatek,mt8173-xhci";
+		reg = <0x1e1c0000 0x1000 0x1e1d0700 0x100>;
+		reg-names = "mac\0ippc";
+		clocks = <0x02 0x00>;
+		clock-names = "sys_ck";
+		interrupt-parent = <0x04>;
+		interrupts = <0x00 0x16 0x04>;
+		status = "okay";
+		vbus-supply = <0x0e>;
+
+		port@1 {
+			reg = <0x01>;
+			#trigger-source-cells = <0x00>;
+		};
+
+		port@2 {
+			reg = <0x02>;
+			#trigger-source-cells = <0x00>;
+		};
+	};
+
+	interrupt-controller@1fbc0000 {
+		compatible = "mti,gic";
+		reg = <0x1fbc0000 0x2000>;
+		interrupt-controller;
+		#interrupt-cells = <0x03>;
+		mti,reserved-cpu-vectors = <0x07>;
+		phandle = <0x04>;
+
+		timer {
+			compatible = "mti,gic-timer";
+			interrupts = <0x01 0x01 0x00>;
+			clocks = <0x02 0x01>;
+		};
+	};
+
+	cpc@1fbf0000 {
+		compatible = "mti,mips-cpc";
+		reg = <0x1fbf0000 0x8000>;
+	};
+
+	mc@1fbf8000 {
+		compatible = "mti,mips-cdmm";
+		reg = <0x1fbf8000 0x8000>;
+	};
+
+	nand@1e003000 {
+		status = "okay";
+		compatible = "mediatek,mt7621-nfc";
+		reg = <0x1e003000 0x800 0x1e003800 0x800>;
+		reg-names = "nfi\0ecc";
+		clocks = <0x02 0x0f>;
+		clock-names = "nfi_clk";
+		mediatek,nmbm;
+		mediatek,bmt-remap-range = <0x00 0x580000>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+
+			partition@0 {
+				label = "u-boot";
+				reg = <0x00 0x80000>;
+				read-only;
+			};
+
+			partition@80000 {
+				label = "u-boot-env";
+				reg = <0x80000 0x80000>;
+			};
+
+			partition@100000 {
+				label = "Factory";
+				reg = <0x100000 0x80000>;
+				read-only;
+
+				nvmem-layout {
+					compatible = "fixed-layout";
+					#address-cells = <0x01>;
+					#size-cells = <0x01>;
+
+					eeprom@0 {
+						reg = <0x00 0xe00>;
+						phandle = <0x1c>;
+					};
+
+					macaddr@7ef20 {
+						reg = <0x7ef20 0x06>;
+						phandle = <0x12>;
+					};
+
+					macaddr@7ef26 {
+						reg = <0x7ef26 0x06>;
+					};
+
+					precal@e10 {
+						reg = <0xe10 0x19c10>;
+						phandle = <0x1d>;
+					};
+				};
+			};
+
+			partition@180000 {
+				label = "firmware";
+				reg = <0x180000 0x7680000>;
+				compatible = "fixed-partitions";
+				#address-cells = <0x01>;
+				#size-cells = <0x01>;
+
+				partition@0 {
+					label = "kernel";
+					reg = <0x00 0x400000>;
+				};
+
+				partition@400000 {
+					label = "ubi";
+					reg = <0x400000 0x7280000>;
+				};
+			};
+		};
+	};
+
+	crypto@1e004000 {
+		compatible = "mediatek,mtk-eip93";
+		reg = <0x1e004000 0x1000>;
+		interrupt-parent = <0x04>;
+		interrupts = <0x00 0x13 0x04>;
+	};
+
+	ethernet@1e100000 {
+		compatible = "mediatek,mt7621-eth";
+		reg = <0x1e100000 0x10000>;
+		clocks = <0x02 0x09 0x02 0x16>;
+		clock-names = "fe\0ethif";
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+		resets = <0x02 0x06 0x02 0x17>;
+		reset-names = "fe\0eth";
+		interrupt-parent = <0x04>;
+		interrupts = <0x00 0x03 0x04>;
+		mediatek,ethsys = <0x02>;
+		pinctrl-names = "default";
+		pinctrl-0 = <0x0f 0x10 0x11>;
+
+		mac@0 {
+			compatible = "mediatek,eth-mac";
+			reg = <0x00>;
+			phy-mode = "rgmii";
+			status = "okay";
+			nvmem-cells = <0x12 0x00>;
+			nvmem-cell-names = "mac-address";
+			phandle = <0x18>;
+
+			fixed-link {
+				speed = <0x3e8>;
+				full-duplex;
+				pause;
+			};
+		};
+
+		mac@1 {
+			compatible = "mediatek,eth-mac";
+			reg = <0x01>;
+			status = "disabled";
+			phy-mode = "rgmii";
+		};
+
+		mdio-bus {
+			#address-cells = <0x01>;
+			#size-cells = <0x00>;
+
+			switch@1f {
+				compatible = "mediatek,mt7621";
+				reg = <0x1f>;
+				mediatek,mcm;
+				resets = <0x02 0x02>;
+				reset-names = "mcm";
+				interrupt-controller;
+				#interrupt-cells = <0x01>;
+				interrupts = <0x00 0x17 0x04>;
+
+				mdio {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+
+					ethernet-phy@0 {
+						reg = <0x00>;
+						interrupts = <0x00>;
+						eee-broken-100tx;
+						eee-broken-1000t;
+						phandle = <0x13>;
+					};
+
+					ethernet-phy@1 {
+						reg = <0x01>;
+						interrupts = <0x01>;
+						eee-broken-100tx;
+						eee-broken-1000t;
+						phandle = <0x14>;
+					};
+
+					ethernet-phy@2 {
+						reg = <0x02>;
+						interrupts = <0x02>;
+						eee-broken-100tx;
+						eee-broken-1000t;
+						phandle = <0x15>;
+					};
+
+					ethernet-phy@3 {
+						reg = <0x03>;
+						interrupts = <0x03>;
+						eee-broken-100tx;
+						eee-broken-1000t;
+						phandle = <0x16>;
+					};
+
+					ethernet-phy@4 {
+						reg = <0x04>;
+						interrupts = <0x04>;
+						eee-broken-100tx;
+						eee-broken-1000t;
+						phandle = <0x17>;
+					};
+				};
+
+				ports {
+					#address-cells = <0x01>;
+					#size-cells = <0x00>;
+
+					port@0 {
+						status = "okay";
+						reg = <0x00>;
+						label = "wan";
+						phy-handle = <0x13>;
+					};
+
+					port@1 {
+						status = "disabled";
+						reg = <0x01>;
+						label = "lan1";
+						phy-handle = <0x14>;
+					};
+
+					port@2 {
+						status = "okay";
+						reg = <0x02>;
+						label = "lan2";
+						phy-handle = <0x15>;
+					};
+
+					port@3 {
+						status = "okay";
+						reg = <0x03>;
+						label = "lan3";
+						phy-handle = <0x16>;
+					};
+
+					port@4 {
+						status = "okay";
+						reg = <0x04>;
+						label = "lan4";
+						phy-handle = <0x17>;
+					};
+
+					port@6 {
+						reg = <0x06>;
+						ethernet = <0x18>;
+						phy-mode = "rgmii";
+
+						fixed-link {
+							speed = <0x3e8>;
+							full-duplex;
+							pause;
+						};
+					};
+				};
+			};
+		};
+	};
+
+	pcie@1e140000 {
+		compatible = "mediatek,mt7621-pci";
+		reg = <0x1e140000 0x100 0x1e142000 0x100 0x1e143000 0x100 0x1e144000 0x100>;
+		#address-cells = <0x03>;
+		#size-cells = <0x02>;
+		pinctrl-names = "default";
+		pinctrl-0 = <0x19>;
+		device_type = "pci";
+		ranges = <0x2000000 0x00 0x60000000 0x60000000 0x00 0x10000000 0x1000000 0x00 0x00 0x1e160000 0x00 0x10000>;
+		status = "okay";
+		#interrupt-cells = <0x01>;
+		interrupt-map-mask = <0xf800 0x00 0x00 0x00>;
+		interrupt-map = <0x00 0x00 0x00 0x00 0x04 0x00 0x04 0x04 0x800 0x00 0x00 0x00 0x04 0x00 0x18 0x04 0x1000 0x00 0x00 0x00 0x04 0x00 0x19 0x04>;
+		reset-gpios = <0x1a 0x13 0x01>;
+
+		pcie@0,0 {
+			reg = <0x00 0x00 0x00 0x00 0x00>;
+			#address-cells = <0x03>;
+			#size-cells = <0x02>;
+			device_type = "pci";
+			ranges;
+			#interrupt-cells = <0x01>;
+			interrupt-map-mask = <0x00 0x00 0x00 0x00>;
+			interrupt-map = <0x00 0x00 0x00 0x00 0x04 0x00 0x04 0x04>;
+			resets = <0x02 0x18>;
+			clocks = <0x02 0x17>;
+			phys = <0x1b 0x01>;
+			phy-names = "pcie-phy0";
+		};
+
+		pcie@1,0 {
+			reg = <0x800 0x00 0x00 0x00 0x00>;
+			#address-cells = <0x03>;
+			#size-cells = <0x02>;
+			device_type = "pci";
+			ranges;
+			#interrupt-cells = <0x01>;
+			interrupt-map-mask = <0x00 0x00 0x00 0x00>;
+			interrupt-map = <0x00 0x00 0x00 0x00 0x04 0x00 0x18 0x04>;
+			resets = <0x02 0x19>;
+			clocks = <0x02 0x18>;
+			phys = <0x1b 0x01>;
+			phy-names = "pcie-phy1";
+
+			wifi@0,0 {
+				compatible = "mediatek,mt76";
+				reg = <0x00 0x00 0x00 0x00 0x00>;
+				nvmem-cells = <0x1c 0x1d>;
+				nvmem-cell-names = "eeprom\0precal";
+				mediatek,disable-radar-background;
+			};
+		};
+
+		pcie@2,0 {
+			reg = <0x1000 0x00 0x00 0x00 0x00>;
+			#address-cells = <0x03>;
+			#size-cells = <0x02>;
+			device_type = "pci";
+			ranges;
+			#interrupt-cells = <0x01>;
+			interrupt-map-mask = <0x00 0x00 0x00 0x00>;
+			interrupt-map = <0x00 0x00 0x00 0x00 0x04 0x00 0x19 0x04>;
+			resets = <0x02 0x1a>;
+			clocks = <0x02 0x19>;
+			phys = <0x1e 0x00>;
+			phy-names = "pcie-phy2";
+		};
+	};
+
+	pcie-phy@1e149000 {
+		compatible = "mediatek,mt7621-pci-phy";
+		reg = <0x1e149000 0x700>;
+		clocks = <0x02 0x00>;
+		#phy-cells = <0x01>;
+		phandle = <0x1b>;
+	};
+
+	pcie-phy@1e14a000 {
+		compatible = "mediatek,mt7621-pci-phy";
+		reg = <0x1e14a000 0x700>;
+		clocks = <0x02 0x00>;
+		#phy-cells = <0x01>;
+		phandle = <0x1e>;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		status {
+			function = "status";
+			color = <0x01>;
+			gpios = <0x1a 0x00 0x01>;
+		};
+
+		wlan2g {
+			label = "green:wlan2g";
+			gpios = <0x1a 0x12 0x01>;
+			linux,default-trigger = "phy0radio";
+		};
+
+		wlan5g {
+			label = "green:wlan5g";
+			gpios = <0x1a 0x07 0x01>;
+			linux,default-trigger = "phy1radio";
+		};
+	};
+
+	keys {
+		compatible = "gpio-keys";
+
+		reset {
+			label = "reset";
+			gpios = <0x1a 0x08 0x01>;
+			linux,code = <0x198>;
+		};
+
+		wps {
+			label = "wps";
+			gpios = <0x1a 0x06 0x01>;
+			linux,code = <0x211>;
+		};
+	};
+
+	regulator@0 {
+		compatible = "regulator-fixed";
+		regulator-name = "usb-power";
+		gpio = <0x1a 0x0f 0x00>;
+		enable-active-high;
+		regulator-always-on;
+		regulator-boot-on;
+		phandle = <0x0e>;
+	};
+};
